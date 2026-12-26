@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ason Mart - Online Shopping</title>
+  <style>
+    :root {
+      --primary: #2874f0;
+      --primary-dark: #1c5bc2;
+      --accent: #fb641b;
+      --accent-dark: #e05310;
+      --whatsapp: #25d366;
+      --bg: #f1f3f6;
+      --card: #ffffff;
+      --text: #212121;
+      --muted: #666666;
+      --border: #e0e0e0;
+      --success: #388e3c;
+      --warning: #f57c00;
+      --danger: #d32f2f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 70px; }
+
+    /* Header */
+    header {
+      background: var(--primary);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .nav-top {
+      max-width: 1200px;
+      margin: auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.3px; cursor: pointer; }
+    .brand span { color: #ffe500; font-style: italic; font-size: 0.85rem; display: block; font-weight: 500; }
+    .search-box { flex: 1; min-width: 180px; display: flex; }
+    .search-box input { width: 100%; padding: 9px 12px; border: none; border-radius: 3px; outline: none; font-size: 0.95rem; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .nav-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .nav-btn.active { background: #fff; color: var(--primary); }
+    .cart-badge { background: var(--accent); color: #fff; border-radius: 99px; padding: 1px 6px; font-size: 0.75rem; }
+
+    /* Container */
+    .container { max-width: 1200px; margin: 14px auto; padding: 0 12px; }
+
+    /* Categories */
+    .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
+    .cat-chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Product Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .card-img { width: 100%; height: 190px; object-fit: cover; background: #e9eef5; }
+    .card-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .card-cat { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .card-title { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+    .card-meta { font-size: 0.8rem; color: var(--muted); }
+    .card-price { font-size: 1.08rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .rating-pill {
+      display: inline-block;
+      background: var(--success);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      width: fit-content;
+    }
+    .status-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      color: #fff;
+    }
+    .status-pending { background: var(--warning); }
+    .status-paid { background: var(--success); }
+    .card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
+
+    /* Buttons */
+    .btn { border: none; border-radius: 4px; padding: 9px 12px; font-weight: 600; cursor: pointer; font-size: 0.88rem; text-align: center; text-decoration: none; display: inline-block; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+
+    /* Panels */
+    .panel { background: #fff; border-radius: 6px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 14px; }
+    .panel h2 { font-size: 1.15rem; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+    /* Sub-tabs inside Admin */
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .sub-tab { padding: 8px 16px; border-radius: 4px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 600; }
+    .sub-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .form-group label { font-size: 0.84rem; font-weight: 600; color: #444; }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 9px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
+    .img-preview { width: 110px; height: 110px; object-fit: cover; border-radius: 6px; border: 1px dashed #aaa; margin-top: 6px; display: none; }
+
+    /* Payment Box */
+    .pay-box {
+      background: #f5f9ff;
+      border: 1.5px solid #b6d4fe;
+      border-radius: 8px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .upi-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+    .upi-id { background: #fff; border: 1px dashed var(--primary); padding: 6px 12px; border-radius: 4px; font-weight: 700; color: var(--primary); }
+
+    /* Admin List & Orders */
+    .admin-list { display: flex; flex-direction: column; gap: 10px; }
+    .admin-item { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 6px; flex-wrap: wrap; }
+    .admin-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; background: #eee; }
+    .admin-info { flex: 1; min-width: 200px; }
+    .order-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fcfdff; }
+    .order-shot { width: 120px; max-height: 160px; object-fit: cover; border-radius: 6px; border: 1px solid #ccc; margin-top: 6px; cursor: pointer; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 12px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; border-radius: 8px; padding: 16px; position: relative; }
+    .modal-close { position: absolute; right: 12px; top: 10px; background: #eee; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
+    .detail-top { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 640px) { .detail-top { grid-template-columns: 1fr; } }
+    .detail-img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 6px; background: #f0f0f0; }
+    .size-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+    .size-chip { border: 1px solid #bbb; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; background: #fff; }
+    .size-chip.selected { border-color: var(--primary); background: #e8f1ff; color: var(--primary); font-weight: 700; }
+
+    /* Reviews */
+    .review-card { border-top: 1px solid var(--border); padding: 10px 0; }
+    .review-photo { width: 80px; height: 80px; object-fit: cover; border-radius: 4px; margin-top: 6px; border: 1px solid #ddd; }
+
+    /* Cart */
+    .cart-item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .cart-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; background: #eee; }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 26px; height: 26px; border: 1px solid #ccc; background: #fff; cursor: pointer; border-radius: 3px; }
+    .summary-row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 0.95rem; }
+    .summary-total { font-weight: 800; font-size: 1.12rem; border-top: 1px dashed #ccc; padding-top: 8px; margin-top: 8px; }
+
+    .hidden { display: none !important; }
+    .empty-state { text-align: center; padding: 36px 12px; color: var(--muted); }
+    .badge-info { background: #e8f4fd; color: #0c5460; padding: 8px 12px; border-radius: 4px; font-size: 0.85rem; margin-bottom: 12px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #222;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-size: 0.88rem;
+      z-index: 300;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-top">
+      <div class="brand" onclick="switchTab('shop')">
+        Ason Mart <span>Explore Plus ★</span>
+      </div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search for products, categories, fabric..." oninput="renderShop()" />
+      </div>
+      <div class="nav-actions">
+        <button class="nav-btn active" id="tab-shop" onclick="switchTab('shop')">Shop</button>
+        <button class="nav-btn" id="tab-cart" onclick="switchTab('cart')">Cart <span class="cart-badge" id="cartCount">0</span></button>
+        <button class="nav-btn" id="tab-admin" onclick="switchTab('admin')">Admin Panel</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SHOP VIEW -->
+    <section id="view-shop">
+      <div class="cat-bar" id="categoryBar"></div>
+      <div class="grid" id="productGrid"></div>
+    </section>
+
+    <!-- CART & CHECKOUT VIEW -->
+    <section id="view-cart" class="hidden">
+      <div class="panel">
+        <h2>My Cart</h2>
+        <div id="cartItems"></div>
+        <div id="cartSummary"></div>
+      </div>
+
+      <div class="panel" id="checkoutPanel">
+        <h2>Delivery Address & Advance Payment</h2>
+        <form id="checkoutForm" onsubmit="placeOrder(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="custName" required placeholder="e.g. Amit Sasan" />
+            </div>
+            <div class="form-group">
+              <label>Mobile Number *</label>
+              <input type="tel" id="custPhone" required pattern="[0-9]{10}" placeholder="10-digit mobile number" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Full Address (House No., Village / Street, Landmark) *</label>
+            <textarea id="custAddress" rows="2" required placeholder="House No., Ward, Village / Street, Landmark"></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Area / Tehsil / City *</label>
+              <input type="text" id="custCity" required placeholder="e.g. Sunderbani / Rajouri" />
+            </div>
+            <div class="form-group">
+              <label>State *</label>
+              <input type="text" id="custState" required value="Jammu & Kashmir" />
+            </div>
+            <div class="form-group">
+              <label>PIN Code *</label>
+              <input type="text" id="custPin" required pattern="[0-9]{6}" placeholder="6-digit PIN code" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Payment Method *</label>
+            <select id="payMethod" onchange="togglePaymentInfo()">
+              <option value="UPI_ADVANCE">Advance Online Payment - UPI (PhonePe / GPay / Paytm / FamApp)</option>
+              <option value="COD">Cash on Delivery (COD)</option>
+              <option value="CARD">Debit / Credit Card Link</option>
+            </select>
+          </div>
+
+          <!-- ADVANCE UPI PAYMENT BOX -->
+          <div id="upiBox" class="pay-box">
+            <div style="font-weight:700; margin-bottom:4px;">Step 1: Pay Total Amount via UPI</div>
+            <div class="upi-row">
+              <span class="upi-id" id="upiIdText">8492098503@upi</span>
+              <button type="button" class="btn btn-outline" onclick="copyUpi()">Copy UPI ID</button>
+              <a id="upiPayLink" class="btn btn-primary" href="#">Pay via UPI App</a>
+            </div>
+            <div style="font-size:0.82rem; color:#444; margin:8px 0;">
+              Amount to pay: <strong id="upiAmountText">₹0</strong> (Direct aapke PhonePe / GPay / Paytm mein khulega)
+            </div>
+
+            <div style="font-weight:700; margin:10px 0 6px;">Step 2: Enter Payment Proof (Verification ke liye)</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>12-Digit UTR / Transaction ID *</label>
+                <input type="text" id="utrInput" placeholder="e.g. 436123456789" />
+              </div>
+              <div class="form-group">
+                <label>Upload Payment Screenshot (Optional)</label>
+                <input type="file" id="payShot" accept="image/*" onchange="previewPayShot(event)" />
+                <img id="payShotPreview" class="img-preview" alt="Payment Screenshot" />
+              </div>
+            </div>
+          </div>
+
+          <div id="cardInfo" class="badge-info hidden">
+            Order place karne ke baad aapko WhatsApp/SMS par secure Card payment link bheja jayega.
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <button type="submit" class="btn btn-accent" style="flex:1; min-width:200px;">Confirm & Place Order</button>
+            <button type="button" class="btn btn-whatsapp" style="flex:1; min-width:200px;" onclick="orderOnWhatsApp()">Send Order on WhatsApp</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL VIEW -->
+    <section id="view-admin" class="hidden">
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="sub-orders" onclick="switchAdminTab('orders')">Orders & Payments (<span id="orderCount">0</span>)</button>
+        <button class="sub-tab" id="sub-products" onclick="switchAdminTab('products')">Manage Products (<span id="adminCount">0</span>)</button>
+      </div>
+
+      <!-- ADMIN ORDERS -->
+      <div id="admin-orders-panel" class="panel">
+        <h2>Customer Orders & Payment Verification</h2>
+        <div class="badge-info">
+          Yahan aap customer ka UTR number aur payment screenshot check karke apne bank/UPI app se match kar sakte hain aur order ko <strong>Mark Paid</strong> kar sakte hain.
+        </div>
+        <div id="adminOrdersList"></div>
+      </div>
+
+      <!-- ADMIN PRODUCTS -->
+      <div id="admin-products-panel" class="hidden">
+        <div class="panel">
+          <h2>Add New Product</h2>
+          <form id="productForm" onsubmit="addProduct(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Product Name *</label>
+                <input type="text" id="pName" required placeholder="e.g. Men Cotton Slim Fit Shirt" />
+              </div>
+              <div class="form-group">
+                <label>Price (₹) *</label>
+                <input type="number" id="pPrice" required min="1" placeholder="e.g. 599" />
+              </div>
+              <div class="form-group">
+                <label>Category *</label>
+                <input type="text" id="pCategory" required placeholder="e.g. Clothing, Footwear, Sports" />
+              </div>
+              <div class="form-group">
+                <label>Sizes (comma separated) *</label>
+                <input type="text" id="pSizes" required placeholder="e.g. S, M, L, XL, XXL" />
+              </div>
+              <div class="form-group">
+                <label>Fabric / Material *</label>
+                <input type="text" id="pFabric" required placeholder="e.g. 100% Cotton / Polyester" />
+              </div>
+              <div class="form-group">
+                <label>Upload Product Photo</label>
+                <input type="file" id="pImage" accept="image/*" onchange="previewProductImage(event)" />
+                <img id="pImagePreview" class="img-preview" alt="Preview" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Description / Full Details</label>
+              <textarea id="pDesc" rows="2" placeholder="Write fit, wash care, color, or other details..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Save Product</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Product List</h2>
+          <div class="admin-list" id="adminProductList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PRODUCT DETAIL & REVIEWS MODAL -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WHATSAPP_NUMBER = "918492098503";
+    const UPI_ID = "8492098503@upi";
+    const STORAGE_PRODUCTS = "ason_store_products_v3";
+    const STORAGE_CART = "ason_store_cart_v3";
+    const STORAGE_REVIEWS = "ason_store_reviews_v3";
+    const STORAGE_ORDERS = "ason_store_orders_v3";
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: "p1",
+        name: "Classic Cotton Oversized T-Shirt",
+        price: 499,
+        category: "Clothing",
+        sizes: ["S", "M", "L", "XL"],
+        fabric: "100% Bio-Wash Cotton (220 GSM)",
+        desc: "Comfortable daily wear oversized tee with breathable fabric and durable stitching.",
+        image: ""
+      },
+      {
+        id: "p2",
+        name: "Pro Volleyball Sports Jersey",
+        price: 649,
+        category: "Sports",
+        sizes: ["M", "L", "XL", "XXL"],
+        fabric: "Dry-Fit Micro Polyester",
+        desc: "Lightweight sweat-wicking jersey ideal for matches, running, and daily training.",
+        image: ""
+      },
+      {
+        id: "p3",
+        name: "Slim Fit Denim Jeans",
+        price: 1199,
+        category: "Clothing",
+        sizes: ["30", "32", "34", "36"],
+        fabric: "Stretchable Cotton Denim",
+        desc: "Modern slim fit jeans with classic 5-pocket styling and comfortable stretch.",
+        image: ""
+      }
+    ];
+
+    let products = JSON.parse(localStorage.getItem(STORAGE_PRODUCTS)) || DEFAULT_PRODUCTS;
+    let cart = JSON.parse(localStorage.getItem(STORAGE_CART)) || [];
+    let reviews = JSON.parse(localStorage.getItem(STORAGE_REVIEWS)) || {};
+    let orders = JSON.parse(localStorage.getItem(STORAGE_ORDERS)) || [];
+    let activeCategory = "All";
+    let uploadedProductImg = "";
+    let uploadedReviewImg = "";
+    let uploadedPayShot = "";
+    let selectedModalSize = "";
+
+    function saveData() {
+      localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
+      localStorage.setItem(STORAGE_CART, JSON.stringify(cart));
+      localStorage.setItem(STORAGE_REVIEWS, JSON.stringify(reviews));
+      localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2400);
+    }
+
+    function switchTab(tab) {
+      ["shop", "cart", "admin"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== tab);
+        document.getElementById("tab-" + v).classList.toggle("active", v === tab);
+      });
+      if (tab === "shop") renderShop();
+      if (tab === "cart") renderCart();
+      if (tab === "admin") renderAdmin();
+    }
+
+    function switchAdminTab(sub) {
+      document.getElementById("sub-orders").classList.toggle("active", sub === "orders");
+      document.getElementById("sub-products").classList.toggle("active", sub === "products");
+      document.getElementById("admin-orders-panel").classList.toggle("hidden", sub !== "orders");
+      document.getElementById("admin-products-panel").classList.toggle("hidden", sub !== "products");
+    }
+
+    function placeholderSVG(title) {
+      const initial = (title || "P").charAt(0).toUpperCase();
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='220'><rect width='100%' height='100%' fill='#e3ecfa'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='56' fill='#2874f0'>${initial}</text></svg>`
+      );
+    }
+
+    function getAvgRating(pid) {
+      const list = reviews[pid] || [];
+      if (!list.length) return null;
+      return (list.reduce((a, b) => a + Number(b.rating), 0) / list.length).toFixed(1);
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(products.map(p => p.category))];
+      document.getElementById("categoryBar").innerHTML = cats.map(c =>
+        `<div class="cat-chip ${activeCategory === c ? 'active' : ''}" onclick="setCategory('${c.replace(/'/g, "\'")}')">${c}</div>`
+      ).join("");
+    }
+
+    function setCategory(cat) { activeCategory = cat; renderShop(); }
+
+    function renderShop() {
+      renderCategories();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = activeCategory === "All" || p.category === activeCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.fabric || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById("productGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Koi product nahi mila.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const avg = getAvgRating(p.id);
+        return `
+          <div class="card" onclick="openProduct('${p.id}')">
+            <img class="card-img" src="${p.image || placeholderSVG(p.name)}" alt="${p.name}" />
+            <div class="card-body">
+              <div class="card-cat">${p.category}</div>
+              <div class="card-title">${p.name}</div>
+              <div class="card-meta">Fabric: ${p.fabric}</div>
+              <div class="card-meta">Sizes: ${(p.sizes || []).join(", ")}</div>
+              <div class="card-price">₹${p.price}</div>
+              ${avg ? `<div class="rating-pill">${avg} ★</div>` : ``}
+              <div class="card-actions" onclick="event.stopPropagation()">
+                <button class="btn btn-primary" style="flex:1;" onclick="quickAdd('${p.id}')">Add to Cart</button>
+                <button class="btn btn-accent" style="flex:1;" onclick="buyNow('${p.id}')">Buy Now</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      updateCartBadge();
+    }
+
+    function openProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      uploadedReviewImg = "";
+      selectedModalSize = (p.sizes && p.sizes.length) ? p.sizes[0] : "Free";
+      const pReviews = reviews[id] || [];
+
+      document.getElementById("modalContent").innerHTML = `
+        <div class="detail-top">
+          <img class="detail-img" src="${p.image || placeholderSVG(p.name)}" alt="${p.name}" />
+          <div>
+            <div class="card-cat">${p.category}</div>
+            <h2 style="margin:4px 0 6px;">${p.name}</h2>
+            <div style="font-size:1.4rem; font-weight:800; margin-bottom:6px;">₹${p.price}</div>
+            <p style="font-size:0.88rem; margin-bottom:6px;"><strong>Fabric:</strong> ${p.fabric}</p>
+            <p style="font-size:0.88rem; color:#555; margin-bottom:10px;">${p.desc || ""}</p>
+            <div style="font-size:0.86rem; font-weight:600;">Select Size:</div>
+            <div class="size-chips" id="modalSizes">
+              ${(p.sizes || ["Free"]).map((s, i) => `<button type="button" class="size-chip ${i === 0 ? 'selected' : ''}" onclick="selectModalSize(this, '${s}')">${s}</button>`).join("")}
+            </div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <button class="btn btn-primary" style="flex:1;" onclick="addToCart('${p.id}', selectedModalSize)">Add to Cart</button>
+              <button class="btn btn-accent" style="flex:1;" onclick="addToCart('${p.id}', selectedModalSize); closeModal(); switchTab('cart');">Buy Now</button>
+            </div>
+          </div>
+        </div>
+        <div style="border-top:2px solid #f0f0f0; padding-top:12px;">
+          <h3 style="margin-bottom:8px;">Customer Reviews & Photos (${pReviews.length})</h3>
+          <form onsubmit="submitReview(event, '${p.id}')" style="background:#f9fafc; padding:12px; border-radius:6px; margin-bottom:12px;">
+            <div class="form-grid">
+              <div class="form-group"><label>Your Name *</label><input type="text" id="rName" required /></div>
+              <div class="form-group"><label>Rating *</label>
+                <select id="rRating"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
+              </div>
+            </div>
+            <div class="form-group"><label>Comment *</label><textarea id="rComment" rows="2" required></textarea></div>
+            <div class="form-group"><label>Upload Photo</label><input type="file" accept="image/*" onchange="previewReviewImage(event)" /><img id="rImgPreview" class="img-preview" /></div>
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+          </form>
+          ${pReviews.map(r => `
+            <div class="review-card">
+              <div style="display:flex; align-items:center; gap:8px;"><span class="rating-pill">${r.rating} ★</span><strong>${r.name}</strong><span style="font-size:0.76rem; color:#888;">${r.date}</span></div>
+              <p style="font-size:0.88rem; margin-top:4px;">${r.comment}</p>
+              ${r.photo ? `<img class="review-photo" src="${r.photo}" />` : ``}
+            </div>
+          `).join("") || `<div style="color:#777; font-size:0.88rem;">Abhi koi review nahi hai.</div>`}
+        </div>
+      `;
+      document.getElementById("productModal").classList.add("open");
+    }
+
+    function selectModalSize(el, size) {
+      selectedModalSize = size;
+      document.querySelectorAll("#modalSizes .size-chip").forEach(b => b.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+    function closeModal() { document.getElementById("productModal").classList.remove("open"); }
+
+    function previewReviewImage(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { uploadedReviewImg = ev.target.result; const img = document.getElementById("rImgPreview"); img.src = uploadedReviewImg; img.style.display = "block"; };
+      reader.readAsDataURL(file);
+    }
+
+    function submitReview(e, pid) {
+      e.preventDefault();
+      if (!reviews[pid]) reviews[pid] = [];
+      reviews[pid].unshift({ name: document.getElementById("rName").value.trim(), rating: document.getElementById("rRating").value, comment: document.getElementById("rComment").value.trim(), photo: uploadedReviewImg, date: new Date().toLocaleDateString("en-IN") });
+      saveData(); showToast("Review submitted!"); openProduct(pid);
+    }
+
+    function quickAdd(id) { const p = products.find(x => x.id === id); if (p) addToCart(id, (p.sizes && p.sizes[0]) || "Free"); }
+    function buyNow(id) { quickAdd(id); switchTab("cart"); }
+    function addToCart(id, size) {
+      const existing = cart.find(c => c.id === id && c.size === size);
+      if (existing) existing.qty += 1; else cart.push({ id, size, qty: 1 });
+      saveData(); updateCartBadge(); showToast("Added to cart!");
+    }
+    function updateCartBadge() { document.getElementById("cartCount").textContent = cart.reduce((a, b) => a + b.qty, 0); }
+    function changeQty(idx, delta) { cart[idx].qty += delta; if (cart[idx].qty <= 0) cart.splice(idx, 1); saveData(); renderCart(); updateCartBadge(); }
+
+    function getCartTotal() {
+      return cart.reduce((sum, item) => {
+        const p = products.find(x => x.id === item.id);
+        return sum + (p ? p.price * item.qty : 0);
+      }, 0);
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      const summary = document.getElementById("cartSummary");
+      const checkout = document.getElementById("checkoutPanel");
+      if (!cart.length) {
+        box.innerHTML = `<div class="empty-state">Aapka cart khali hai.</div>`;
+        summary.innerHTML = "";
+        checkout.classList.add("hidden");
+        return;
+      }
+      checkout.classList.remove("hidden");
+      let total = getCartTotal();
+      box.innerHTML = cart.map((item, idx) => {
+        const p = products.find(x => x.id === item.id);
+        if (!p) return "";
+        return `
+          <div class="cart-item">
+            <img src="${p.image || placeholderSVG(p.name)}" />
+            <div style="flex:1;"><div style="font-weight:600;">${p.name}</div><div style="font-size:0.82rem; color:#666;">Size: ${item.size}</div><div style="font-weight:700;">₹${p.price * item.qty}</div></div>
+            <div class="qty-box"><button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button><span>${item.qty}</span><button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button></div>
+          </div>
+        `;
+      }).join("");
+      summary.innerHTML = `
+        <div class="summary-row"><span>Items Total</span><span>₹${total}</span></div>
+        <div class="summary-row"><span>Delivery</span><span style="color:var(--success);">FREE</span></div>
+        <div class="summary-row summary-total"><span>Total Payable</span><span>₹${total}</span></div>
+      `;
+      document.getElementById("upiAmountText").textContent = "₹" + total;
+      document.getElementById("upiPayLink").href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=Ason%20Mart&am=${total}&cu=INR&tn=Order%20Payment`;
+      togglePaymentInfo();
+    }
+
+    function togglePaymentInfo() {
+      const val = document.getElementById("payMethod").value;
+      document.getElementById("upiBox").classList.toggle("hidden", val !== "UPI_ADVANCE");
+      document.getElementById("cardInfo").classList.toggle("hidden", val !== "CARD");
+    }
+
+    function copyUpi() {
+      navigator.clipboard.writeText(UPI_ID).then(() => showToast("UPI ID copied!"));
+    }
+
+    function previewPayShot(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { uploadedPayShot = ev.target.result; const img = document.getElementById("payShotPreview"); img.src = uploadedPayShot; img.style.display = "block"; };
+      reader.readAsDataURL(file);
+    }
+
+    function buildOrderObject() {
+      const pay = document.getElementById("payMethod").value;
+      const items = cart.map(item => {
+        const p = products.find(x => x.id === item.id);
+        return p ? { name: p.name, size: item.size, qty: item.qty, price: p.price * item.qty } : null;
+      }).filter(Boolean);
+      return {
+        id: "ORD" + Date.now().toString().slice(-6),
+        date: new Date().toLocaleString("en-IN"),
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        address: document.getElementById("custAddress").value.trim(),
+        city: document.getElementById("custCity").value.trim(),
+        state: document.getElementById("custState").value.trim(),
+        pin: document.getElementById("custPin").value.trim(),
+        payMethod: pay,
+        utr: document.getElementById("utrInput").value.trim(),
+        screenshot: uploadedPayShot,
+        items,
+        total: getCartTotal(),
+        status: pay === "COD" ? "COD Confirmed" : "Pending Verification"
+      };
+    }
+
+    function formatWhatsAppText(order) {
+      const lines = order.items.map((it, i) => `${i+1}. ${it.name} (${it.size}) x${it.qty} = ₹${it.price}`).join("\n");
+      const utrLine = order.utr ? `\n*UTR / Txn ID:* ${order.utr}` : "";
+      return `*New Order #${order.id} - Ason Mart*\n\n${lines}\n\n*Total:* ₹${order.total}\n*Payment:* ${order.payMethod}${utrLine}\n*Status:* ${order.status}\n\n*Customer:*\n${order.name} (${order.phone})\n${order.address}, ${order.city}, ${order.state} - ${order.pin}`;
+    }
+
+    function placeOrder(e) {
+      e.preventDefault();
+      if (!cart.length) return;
+      const pay = document.getElementById("payMethod").value;
+      const utr = document.getElementById("utrInput").value.trim();
+      if (pay === "UPI_ADVANCE" && utr.length < 8) {
+        return showToast("Kripya payment ke baad valid UTR / Transaction ID dalein!");
+      }
+      const order = buildOrderObject();
+      orders.unshift(order);
+      cart = [];
+      uploadedPayShot = "";
+      saveData();
+      updateCartBadge();
+      showToast("Order saved! WhatsApp par bhej rahe hain.");
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(formatWhatsAppText(order))}`, "_blank");
+      switchTab("shop");
+    }
+
+    function orderOnWhatsApp() {
+      if (!cart.length) return showToast("Cart khali hai!");
+      const order = buildOrderObject();
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(formatWhatsAppText(order))}`, "_blank");
+    }
+
+    // ADMIN
+    function previewProductImage(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { uploadedProductImg = ev.target.result; const img = document.getElementById("pImagePreview"); img.src = uploadedProductImg; img.style.display = "block"; };
+      reader.readAsDataURL(file);
+    }
+
+    function addProduct(e) {
+      e.preventDefault();
+      products.unshift({
+        id: "p" + Date.now(),
+        name: document.getElementById("pName").value.trim(),
+        price: Number(document.getElementById("pPrice").value),
+        category: document.getElementById("pCategory").value.trim(),
+        sizes: document.getElementById("pSizes").value.split(",").map(s => s.trim()).filter(Boolean),
+        fabric: document.getElementById("pFabric").value.trim(),
+        desc: document.getElementById("pDesc").value.trim(),
+        image: uploadedProductImg
+      });
+      saveData(); e.target.reset(); uploadedProductImg = ""; document.getElementById("pImagePreview").style.display = "none";
+      showToast("Product saved!"); renderAdmin();
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      cart = cart.filter(c => c.id !== id);
+      saveData(); renderAdmin(); updateCartBadge();
+    }
+
+    function markOrderPaid(idx) {
+      orders[idx].status = "Paid & Confirmed";
+      saveData(); renderAdmin(); showToast("Payment Verified!");
+    }
+
+    function deleteOrder(idx) {
+      orders.splice(idx, 1);
+      saveData(); renderAdmin();
+    }
+
+    function renderAdmin() {
+      document.getElementById("adminCount").textContent = products.length;
+      document.getElementById("orderCount").textContent = orders.length;
+
+      const ordersBox = document.getElementById("adminOrdersList");
+      if (!orders.length) {
+        ordersBox.innerHTML = `<div class="empty-state">Abhi koi order nahi aaya hai.</div>`;
+      } else {
+        ordersBox.innerHTML = orders.map((o, i) => `
+          <div class="order-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong>#${o.id} — ₹${o.total} (${o.payMethod})</strong>
+              <span class="status-pill ${o.status.includes('Paid') ? 'status-paid' : 'status-pending'}">${o.status}</span>
+            </div>
+            <div style="font-size:0.84rem; color:#444; margin:6px 0;">
+              ${o.name} | ${o.phone} | ${o.date}<br/>
+              ${o.address}, ${o.city}, ${o.state} - ${o.pin}
+            </div>
+            ${o.utr ? `<div style="font-size:0.86rem; background:#fff3cd; padding:4px 8px; border-radius:4px; display:inline-block;"><strong>UTR / Txn ID:</strong> ${o.utr}</div>` : ``}
+            <div style="font-size:0.83rem; margin-top:6px;">
+              ${o.items.map(it => `• ${it.name} (${it.size}) x${it.qty}`).join("<br/>")}
+            </div>
+            ${o.screenshot ? `<div><img class="order-shot" src="${o.screenshot}" onclick="window.open(this.src)" /></div>` : ``}
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              ${!o.status.includes('Paid') ? `<button class="btn btn-success" onclick="markOrderPaid(${i})">✓ Verify & Mark Paid</button>` : ``}
+              <button class="btn btn-danger" onclick="deleteOrder(${i})">Delete</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const list = document.getElementById("adminProductList");
+      list.innerHTML = products.map(p => `
+        <div class="admin-item">
+          <img src="${p.image || placeholderSVG(p.name)}" />
+          <div class="admin-info">
+            <div style="font-weight:700;">${p.name}</div>
+            <div style="font-size:0.84rem; color:#555;">₹${p.price} | ${p.category} | Fabric: ${p.fabric}</div>
+          </div>
+          <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    renderShop();
+  </script>
+</body>
+</html>
